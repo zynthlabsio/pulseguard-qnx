@@ -29,10 +29,12 @@
  * Copyright (c) 2026 Zynth Labs. Released under the MIT License.
  */
 
-#define _QNX_SOURCE 1   /* expose the full QNX API in the SDP headers */
-
-/* Use the iofunc OCB type for the resource-manager handlers. */
-#define RESMGR_OCB_T iofunc_ocb_t
+/* No feature-test macros and no RESMGR_OCB_T define: on QNX 8.0 the
+ * working pattern (verified against projects that build with SDP
+ * 8.0) is to include <sys/iofunc.h> first, let <sys/dispatch.h> pull
+ * in <sys/resmgr.h>, and type the handlers with iofunc_ocb_t
+ * directly. Defining RESMGR_OCB_T ourselves made the SDP headers
+ * reject iofunc_ocb_t as an unknown type. */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,14 +48,9 @@
 #include <pthread.h>
 #include <sched.h>
 #include <sys/stat.h>
-#include <sys/iofunc.h>   /* MUST be the first QNX header: <sys/dispatch.h>
-                             itself includes <sys/resmgr.h>, whose structs
-                             use RESMGR_OCB_T (= iofunc_ocb_t), so iofunc.h
-                             has to be fully processed before either of
-                             them (QNX docs, resmgr_io_funcs_t note) */
+#include <sys/iofunc.h>   /* first QNX header (see note above) */
+#include <sys/dispatch.h> /* pulls in <sys/resmgr.h> itself */
 #include <sys/neutrino.h>
-#include <sys/dispatch.h>
-#include <sys/resmgr.h>
 #include <sys/iomsg.h>
 #include <sys/procmgr.h>
 #include <sys/siginfo.h>
@@ -258,7 +255,7 @@ static void format_text(void)
 }
 
 static int io_read(resmgr_context_t *ctp, io_read_t *msg,
-                   RESMGR_OCB_T *ocb)
+                   iofunc_ocb_t *ocb)
 {
     int nonblock = 0;
     int status = iofunc_read_verify(ctp, msg, ocb, &nonblock);
@@ -286,7 +283,7 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg,
 }
 
 static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg,
-                     RESMGR_OCB_T *ocb)
+                     iofunc_ocb_t *ocb)
 {
     void *data = _DEVCTL_DATA(msg->i);
     (void)ocb;

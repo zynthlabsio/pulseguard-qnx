@@ -19,7 +19,6 @@
  * Copyright (c) 2026 Zynth Labs. Released under the MIT License.
  */
 
-#define _QNX_SOURCE 1   /* expose the full QNX API in the SDP headers */
 
 #include <stdio.h>
 #include <stdlib.h>
