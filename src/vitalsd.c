@@ -137,8 +137,12 @@ static void handle_sample(const vitals_sample_msg_t *m, int rcvid)
     }
 
     /* Sample-period jitter: at a nominal 100 ms period, a gap over
-     * 150 ms means the acquisition deadline was missed. */
-    if (g.have_sample && (recv_ns - g.last_sample_ns) > JITTER_LIMIT_NS)
+     * 150 ms means the acquisition deadline was missed. A gap past
+     * the sensor timeout is a dropout, not jitter - the watchdog
+     * raises SENSOR LOST for it, so it is not counted twice. */
+    if (g.have_sample &&
+        (recv_ns - g.last_sample_ns) > JITTER_LIMIT_NS &&
+        (recv_ns - g.last_sample_ns) <= SENSOR_TIMEOUT_NS)
         g.stats.missed_deadlines++;
 
     g.last_sample_ns     = recv_ns;
@@ -341,11 +345,14 @@ int main(int argc, char **argv)
      * PROCMGR_AID_PUBLIC_CHANNEL for the public channel other
      * processes connect to (QNX OS documentation, "resmgr_attach()").
      */
-    if (procmgr_ability(0, PROCMGR_AID_PATHSPACE,
-                           PROCMGR_AID_PUBLIC_CHANNEL,
-                           PROCMGR_AID_EOL) != EOK) {
+    int arc = procmgr_ability(0, PROCMGR_AID_PATHSPACE,
+                              PROCMGR_AID_PUBLIC_CHANNEL,
+                              PROCMGR_AID_EOL);
+    if (arc != EOK && arc != ENOSYS) {
+        /* ENOSYS: this kernel has no ability policy to grant against;
+         * resmgr_attach() below is then the arbiter. */
         fprintf(stderr, "vitalsd: warning: procmgr_ability() failed: %s\n",
-                strerror(errno));
+                strerror(arc));
     }
 
     /* Alarm evaluation is the hot path: run it under SCHED_FIFO. */
@@ -397,15 +404,17 @@ int main(int argc, char **argv)
 
     /*
      * Watchdog: a periodic timer delivers a pulse to our own dispatch
-     * channel. The connection used is an fd obtained by open()ing our
-     * own device - an fd on a resource manager is a connection to its
-     * channel, so SIGEV_PULSE can target it directly.
+     * channel. The connection is a side channel to the dispatch loop
+     * obtained with message_connect() - the documented way to target
+     * SIGEV_PULSE at a dispatch channel from the owning process.
+     * (Opening our own device path with open() fails here: a resource
+     * manager cannot resolve its own registered pathname.)
      */
-    int self_fd = open(VITALS_DEVICE_PATH, O_RDWR);
-    if (self_fd >= 0) {
+    int self_coid = message_connect(dpp, MSG_FLAG_SIDE_CHANNEL);
+    if (self_coid >= 0) {
         struct sigevent ev;
         timer_t timerid;
-        SIGEV_PULSE_INIT(&ev, self_fd, SIGEV_PULSE_PRIO_INHERIT,
+        SIGEV_PULSE_INIT(&ev, self_coid, SIGEV_PULSE_PRIO_INHERIT,
                          WATCHDOG_PULSE_CODE, 0);
         if (timer_create(CLOCK_MONOTONIC, &ev, &timerid) == 0) {
             struct itimerspec it;
@@ -418,7 +427,7 @@ int main(int argc, char **argv)
                     strerror(errno));
         }
     } else {
-        fprintf(stderr, "vitalsd: warning: self-open failed: %s\n",
+        fprintf(stderr, "vitalsd: warning: message_connect failed: %s\n",
                 strerror(errno));
     }
 

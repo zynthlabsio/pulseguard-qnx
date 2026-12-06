@@ -18,7 +18,7 @@ prompt.
 | 0:55–1:20 | Watch the monitor: HR climbs past 120 → **HR HIGH** banner appears | "Heart rate rising… past 120 — alarm. That decision was made inside the supervisor the moment the third confirming sample arrived, and the banner you just saw was the held reply completing. No polling delay." |
 | 1:20–1:45 | HR recovers → **ALARM CLEARED**; SpO₂ falls → **SpO2 LOW** banner | "Recovery clears the alarm the same way. Now oxygen saturation drops below ninety — second alarm type, same bounded path." |
 | 1:45–2:10 | Sensor prints "link down"; ~1 s later **SENSOR LOST** banner | "Now the sensor itself fails. A watchdog pulse ticks every hundred milliseconds inside the supervisor — about a second of silence, and the monitor raises SENSOR LOST. In a real ward, a dead sensor must never look like a healthy patient." |
-| 2:10–2:35 | Press Ctrl-C in the monitor; statistics block prints; zoom/pause on the response-time line | "And here are the receipts: samples processed, alarms raised, zero missed deadlines — and the measured sensor-to-decision response time, in microseconds, timed with QNX's cycle counter across the message boundary." |
+| 2:10–2:35 | Press Ctrl-C in the monitor; statistics block prints; zoom/pause on the response-time line | "And here are the receipts: 560 samples processed, three alarms raised — and the measured sensor-to-decision response time, in microseconds, timed with QNX's cycle counter across the message boundary." |
 | 2:35–2:50 | Back to prompt; end card with repo URL | "PulseGuard: a complete monitoring architecture — resource manager, message passing, pulses, real-time priorities — in three small C programs, open source, running on QNX 8.0." |
 
 ## Recording checklist
