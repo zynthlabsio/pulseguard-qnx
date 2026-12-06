@@ -48,6 +48,7 @@ static void on_sigint(int sig)
 static void *alarm_thread(void *arg)
 {
     int fd = *(int *)arg;
+    uint32_t last_alarm = VITALS_ALARM_NONE;
 
     for (;;) {
         vitals_wait_msg_t req;
@@ -66,6 +67,14 @@ static void *alarm_thread(void *arg)
             sleep(1);
             continue;
         }
+        if (info.alarm == last_alarm) {
+            /* The daemon replies at once while an alarm is active;
+             * only announce real state changes, and do not spin. */
+            struct timespec ts = { 0, 100L * 1000 * 1000 };
+            nanosleep(&ts, NULL);
+            continue;
+        }
+        last_alarm = info.alarm;
         if (info.alarm == VITALS_ALARM_NONE) {
             printf("\n*** ALARM CLEARED - patient back within limits "
                    "(HR %u.%u bpm, SpO2 %u.%u %%) ***\n",
