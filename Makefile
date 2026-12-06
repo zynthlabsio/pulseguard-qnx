@@ -12,7 +12,11 @@ TARGET ?= gcc_ntox86_64
 QCC    ?= qcc
 CFLAGS ?= -O2 -g
 
-ALLFLAGS = -V$(TARGET) $(CFLAGS) -Wall -Wextra -std=c11 -Iinclude
+# NOTE: no -std=c11 here. Under strict ISO C mode the QNX SDP headers
+# hide QNX-specific declarations (the iofunc_ocb_t typedef behind
+# RESMGR_OCB_T among them), which breaks the resmgr structs; qcc's
+# default language mode exposes the full QNX API.
+ALLFLAGS = -V$(TARGET) $(CFLAGS) -Wall -Wextra -Iinclude
 
 all: vitalsd sensor monitor
 
