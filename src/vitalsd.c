@@ -46,10 +46,13 @@
 #include <pthread.h>
 #include <sched.h>
 #include <sys/stat.h>
+#include <sys/iofunc.h>   /* MUST be the first QNX header: <sys/dispatch.h>
+                             itself includes <sys/resmgr.h>, whose structs
+                             use RESMGR_OCB_T (= iofunc_ocb_t), so iofunc.h
+                             has to be fully processed before either of
+                             them (QNX docs, resmgr_io_funcs_t note) */
 #include <sys/neutrino.h>
 #include <sys/dispatch.h>
-#include <sys/iofunc.h>   /* must precede <sys/resmgr.h>: it defines
-                             RESMGR_OCB_T used by the resmgr structs */
 #include <sys/resmgr.h>
 #include <sys/iomsg.h>
 #include <sys/procmgr.h>
