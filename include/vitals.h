@@ -17,7 +17,7 @@
 #define VITALS_H
 
 #include <stdint.h>
-#include <sys/iomsg.h>      /* _MSG_MIN / _MSG_MAX                       */
+#include <sys/iomsg.h>      /* _IO_MAX: last reserved system msg type    */
 #include <devctl.h>         /* __DIOF / __DIOT devctl command builders   */
 #include <sys/dcmd_misc.h>  /* _DCMD_MISC command class                  */
 
@@ -28,10 +28,12 @@
  * it a connection to the daemon's channel) and MsgSend()s these types;
  * the QNX dispatch layer routes them to the daemon's message handler,
  * while _IO_* messages on the same connection go to the resource
- * manager handlers. Types must lie in [_MSG_MIN, _MSG_MAX].
+ * manager handlers. System message types occupy [0, _IO_MAX], so
+ * custom types must be greater than _IO_MAX (QNX OS documentation,
+ * "Identifying messages" / message_attach()).
  */
-#define VITALS_MSG_SAMPLE     (_MSG_MIN + 0x40)
-#define VITALS_MSG_WAIT_ALARM (_MSG_MIN + 0x41)
+#define VITALS_MSG_SAMPLE     (_IO_MAX + 0x40)
+#define VITALS_MSG_WAIT_ALARM (_IO_MAX + 0x41)
 
 typedef enum {
     VITALS_ALARM_NONE = 0,

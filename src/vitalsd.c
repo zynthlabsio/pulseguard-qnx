@@ -29,7 +29,7 @@
  * Copyright (c) 2026 Zynth Labs. Released under the MIT License.
  */
 
-#define _POSIX_C_SOURCE 200809L
+#define _QNX_SOURCE 1   /* expose the full QNX API in the SDP headers */
 
 /* Use the iofunc OCB type for the resource-manager handlers. */
 #define RESMGR_OCB_T iofunc_ocb_t
@@ -48,8 +48,9 @@
 #include <sys/stat.h>
 #include <sys/neutrino.h>
 #include <sys/dispatch.h>
+#include <sys/iofunc.h>   /* must precede <sys/resmgr.h>: it defines
+                             RESMGR_OCB_T used by the resmgr structs */
 #include <sys/resmgr.h>
-#include <sys/iofunc.h>
 #include <sys/iomsg.h>
 #include <sys/procmgr.h>
 #include <sys/siginfo.h>
@@ -384,7 +385,7 @@ int main(int argc, char **argv)
     }
 
     if (message_attach(dpp, NULL, VITALS_MSG_SAMPLE, VITALS_MSG_WAIT_ALARM,
-                       0, msg_handler, NULL) == -1) {
+                       msg_handler, NULL) == -1) {
         perror("vitalsd: message_attach");
         return EXIT_FAILURE;
     }
